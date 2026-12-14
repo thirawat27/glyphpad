@@ -1,0 +1,10 @@
+ask 1
+ask 3
+ask 2
+ask 0
+long 1
+message closed
+1:                                     dialogs
+3:   behind the dialog
+4:   < Ask >
+5:   < Message >

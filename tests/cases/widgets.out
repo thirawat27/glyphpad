@@ -1,0 +1,20 @@
+save
+agree-1
+size 2
+name [Ann]
+name [An]
+name [Ane]
+entered [Ane]
+help
+ctrl s
+q key
+quit
+1:                                     widgets
+3:   A label
+4:   < Save >  < Quit >
+5:   [X] Agree
+6:   ( ) Small
+7:   (*) Large
+8:   Name: [Ane       ]
+9:   #####.....  50%
+25:  F1 Help  |  Esc Quit

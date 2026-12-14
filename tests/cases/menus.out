@@ -1,0 +1,14 @@
+1:                                      menus
+2:   File  Edit  Help
+3:  +--------+
+4:  | New    |
+5:  | Open   |
+6:  +--------+
+7:  | Quit   |
+8:  +--------+
+pick File:Open
+button
+pick Edit:Paste
+esc reached the program
+pick Help:About
+pick File:Quit

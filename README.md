@@ -1,0 +1,144 @@
+# glyphpad
+
+Text-mode programs for [QBNex](https://github.com/thirawat27/QBNex), as plain BASIC
+statements: menus, buttons, ticks, text boxes, lists, tables, progress bars, dialogs and a status
+bar, with the keyboard and the mouse. 80 x 25 characters in the colours of QBasic. Written
+entirely in QBNex BASIC: one file, no native library, the same on Windows, Linux and macOS.
+
+[ภาษาไทย](README.th.md)
+
+```basic
+'$IMPORT:'glyphpad'
+
+Pad "Hello"
+DO WHILE PadOpen
+    who$ = PadInput("Name", who$, 24)
+    IF PadButton("Greet") THEN PadMessage "Hello", "Hello, " + who$ + "!"
+    IF PadKey("Esc") THEN PadClose
+LOOP
+SYSTEM
+```
+
+That is a whole program. The loop runs once for every frame and says what is on the screen;
+a widget gives back its value, changed or not. There are no events, no handles and nothing to
+set up.
+
+```text
+                                     Contacts
+  File  View  Help
+ +- People ---------------+ +- Details --------------------------------------+
+ |  Ann Lee               | | Name: [Ann Lee                       ]         |
+ |  Bo Chan               | | Phone: [081-234-5678                  ]        |
+ |  Chai Dee              | |                                                |
+ |                        | +------------------------------------------------+
+ |                        | +- All ------------------------------------------+
+ |                        | |  Name                          Phone           |
+ |                        | |  Ann Lee                       081-234-5678    |
+ |                        | |  Bo Chan                       02-123-4567     |
+```
+
+([examples/contacts.bas](examples/contacts.bas), with the lines drawn here in ASCII: on the screen
+they are the box lines of code page 437.)
+
+## Install
+
+```sh
+qbit install glyphpad          # from the registry
+qbit install ./glyphpad        # or from a copy of this repository
+```
+
+## Examples
+
+| | |
+|---|---|
+| [hello](examples/hello.bas) | a text box, buttons, a message and the status bar |
+| [contacts](examples/contacts.bas) | a menu bar, a list, text boxes, a table, a question and themes |
+| [setup](examples/setup.bas) | choices, ticks and progress bars, one that fills and one that is busy |
+
+```sh
+qb run examples/contacts.bas
+```
+
+## Widgets
+
+| | |
+|---|---|
+| `IF PadButton("Save") THEN` | `< Save >`: -1 when it is clicked, or Enter or Space is pressed on it |
+| `ok = PadCheck("Agree", ok)` | `[X] Agree`: -1 or 0 |
+| `size = PadRadio("Large", size, 2)` | `( ) Large`: one choice of several, each with its own number |
+| `s$ = PadInput("Name", s$, [width])` | a line of text: characters, Backspace, Del, Left, Right, Home, End |
+| `i = PadList(items$(), count, i, [height], [width])` | the index of the chosen item, or -1 |
+| `row = PadTable("Name\|Price:8>", cells$(), count, row, [height], [width])` | `:8` is a width, `>` lines up on the right |
+| `PadProgress fraction, [width]` | a bar from 0 to 1; below 0 it is busy |
+| `pick$ = PadMenu("File:New,Open,-,Quit\|Help:About")` | gives `"File:Open"` when that line is chosen |
+| `PadLabel`, `PadHeading`, `PadText row, col, text$, [fg], [bg]` | text |
+| `PadStatus "F1 Help\|Esc Quit"` | a line along the foot |
+
+About the widget just drawn: `PadChanged`, `PadEntered` (Enter, or a list row pressed twice),
+`PadFocused`, and `PadFocus` to give it the keyboard.
+
+Tab and Shift+Tab move between the widgets, and so do Up and Down where a list does not use
+them. Space and Enter press. F10 or Alt opens the menu. The mouse clicks, and its wheel scrolls
+lists and tables.
+
+## Dialogs
+
+```basic
+PadMessage "Done", "The file is saved."
+IF PadAsk("Delete", "Delete this file?", "Delete|Cancel") = 1 THEN KILL f$
+```
+
+`PadAsk` gives the number of the button (from 1), or 0 for Esc. Left, Right, Tab and the first
+letter of a button move between them. Both wait for an answer and then show the screen as it was.
+
+## Where things go
+
+Widgets go down the screen one below the other, from row 3 (rows 1 and 2 are the title and the
+menu bar).
+
+```basic
+PadSameLine                         ' the next one beside the last one
+PadAt 5, 40                         ' the next one at row 5, column 40
+PadSkip                             ' an empty line
+PadBox "Details", 3, 30, 48, 10     ' a frame; the widgets after it go inside, until PadBoxEnd
+```
+
+## Keys and colours
+
+```basic
+IF PadKey("F1") THEN ...            ' also Esc, Enter, Del, PgUp, Up, a character, Ctrl+S ...
+PadTheme "dark"                     ' blue (the default), dark, light, green, mono
+PadColor "accent", 12               ' one colour of the theme
+Pad "Wide", 80, 50                  ' 80 x 25 (the default), 80 x 43, 80 x 50 or 40 x 25
+```
+
+`PadKey` is -1 only when no widget used the key in that frame.
+
+## Why a text-mode window
+
+glyphpad draws on QBNex's `SCREEN 0`, the 80 x 25 text screen of QBasic, in a window of its
+own. It is the same on Windows, Linux and macOS, it has the 16 colours, the box lines of code
+page 437 and the mouse, and it can run without a window: the tests in `tests/cases` run headless
+with scripted keys and clicks, and read the screen back with `PadScreenText`. A terminal would
+differ from one system and one terminal program to the next.
+
+Text is code page 437, so letters outside it (Thai, for one) are not shown; use
+[formkit](https://github.com/thirawat27/formkit) for those.
+
+## Tests
+
+`tests/cases` holds programs driven by input scripts (`.input`) and the output they must print
+(`.out`). CI runs them with the QBNex conformance runner on Windows, Linux and macOS:
+
+```sh
+cargo run --release -p qbnex-conformance -- --qb ./qb --cases ../glyphpad/tests/cases
+```
+
+`PadScreenText(row, -1)` gives the text of a row with the box lines as ASCII, for tests of your
+own programs.
+
+[docs/reference.md](docs/reference.md) has every statement and function.
+
+## License
+
+MIT

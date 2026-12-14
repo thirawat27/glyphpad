@@ -1,0 +1,19 @@
+1:                  layout
+3:  +- Box ------------+  at 3,24
+4:  | Inside           |
+5:  | ------           |
+6:  | a line           |
+7:  |                  |
+8:  +------------------+
+9:   below the box
+12:  text
+14:  ###
+15:  ..........   0%
+16:  ########## 100%
+colours: title 112 heading 12 text 78
+size 40 25 frame 2
+blue
+light
+green
+mono
+unknown
