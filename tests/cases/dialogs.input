@@ -27,7 +27,7 @@ click 1
 wait 100
 # Message
 key tab
-wait 50
+wait 300
 key enter
 wait 100
 key space

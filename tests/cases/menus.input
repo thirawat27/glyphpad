@@ -1,49 +1,49 @@
 waitfile glyphpad_menus.ready
 # F10 opens File; down twice skips the line; Enter picks
 key f10
-wait 50
+wait 300
 key down
-wait 50
+wait 300
 key enter
-wait 50
+wait 300
 # Enter with the menu closed reaches the button
 key enter
-wait 50
+wait 300
 # F10, right to Edit, down, Enter
 key f10
-wait 50
+wait 300
 key right
-wait 50
+wait 300
 key down
-wait 50
+wait 300
 key enter
-wait 50
+wait 300
 # F10 then Esc: closed, and Esc does not reach the program
 key f10
-wait 50
+wait 300
 key esc
-wait 50
+wait 300
 # Esc with the menu closed reaches the program
 key esc
-wait 50
+wait 300
 # the mouse: click Help (column 15), then About (row 4)
 mousemove 124 24
 click 1
-wait 50
+wait 300
 mousemove 140 56
 click 1
-wait 50
+wait 300
 # a click on File, then a click outside closes it
 mousemove 20 24
 click 1
-wait 50
+wait 300
 mousemove 400 300
 click 1
-wait 50
+wait 300
 # File, up to Quit (wraps around), Enter
 key f10
-wait 50
+wait 300
 key up
-wait 50
+wait 300
 key enter
 wait 100

@@ -1,36 +1,36 @@
 waitfile glyphpad_lists.ready
 key down
-wait 50
+wait 300
 key down
-wait 50
+wait 300
 key end
-wait 50
+wait 300
 key pgup
-wait 50
+wait 300
 key home
-wait 50
+wait 300
 key enter
-wait 50
+wait 300
 # the wheel over the list, then a click on its second row, twice
 mousemove 40 56
 wheel 1
-wait 50
+wait 300
 click 1
 wait 50
 click 1
-wait 50
+wait 300
 # the table: Tab, then keys
 key tab
-wait 50
+wait 300
 key down
-wait 50
+wait 300
 key pgdn
-wait 50
+wait 300
 key enter
-wait 50
+wait 300
 # a click on the third row of the table (row 6 of the screen)
 mousemove 300 88
 click 1
-wait 50
+wait 300
 key esc
 wait 100

@@ -26,6 +26,7 @@
 
 CONST gpgMaxSlots = 200 ' widgets remembered between frames
 CONST gpgMaxKeys = 32 ' keys taken in one frame
+CONST gpgMaxQueue = 256 ' keys and presses waiting for their frame
 
 ' the screen
 DIM SHARED gpgOpen AS LONG, gpgStarted AS LONG, gpgQuit AS LONG, gpgFrame AS LONG
@@ -46,7 +47,13 @@ DIM SHARED gpgBoxBottom(1 TO 8) AS LONG
 ' input of this frame
 DIM SHARED gpgKeyN AS LONG, gpgKey(1 TO 32) AS LONG, gpgShift AS LONG, gpgCtrl AS LONG
 DIM SHARED gpgMx AS LONG, gpgMy AS LONG, gpgClick AS LONG, gpgWheel AS LONG, gpgDown AS LONG
-DIM SHARED gpgTabMove AS LONG
+DIM SHARED gpgTabMove AS LONG, gpgShiftNow AS LONG, gpgCtrlNow AS LONG
+
+' the events that wait for a frame, one is handed out per frame: kind, code,
+' where, and the Shift and Ctrl keys at that moment
+DIM SHARED gpgQN AS LONG, gpgQKind(1 TO 256) AS LONG, gpgQCode(1 TO 256) AS LONG
+DIM SHARED gpgQX(1 TO 256) AS LONG, gpgQY(1 TO 256) AS LONG, gpgQShift(1 TO 256) AS LONG, gpgQCtrl(1 TO 256) AS LONG
+DIM SHARED gpgQTime(1 TO 256) AS DOUBLE, gpgEvTime AS DOUBLE
 
 ' focus: the focused widget, the widgets that took focus this frame
 DIM SHARED gpgFocus AS LONG, gpgN AS LONG, gpgLastN AS LONG
@@ -80,7 +87,7 @@ SUB Pad (title AS STRING, OPTIONAL cols AS LONG = 80, OPTIONAL rows AS LONG = 25
     gpgOpen = -1: gpgStarted = 0: gpgQuit = 0: gpgFrame = 0
     gpgFocus = 1
     DO WHILE _MOUSEINPUT: LOOP
-    gpgDown = 0
+    gpgDown = 0: gpgQN = 0: gpgShiftNow = 0: gpgCtrlNow = 0
 END SUB
 
 ' One turn for every frame, until PadClose or the window is closed:
@@ -465,7 +472,7 @@ FUNCTION PadList% (items() AS STRING, count AS LONG, index AS LONG, OPTIONAL hei
         i = sc + gpgMy - r + 1
         IF i >= 1 AND i <= count THEN
             IF i = cur AND gpAgo#(gpgsTime(slot)) < 0.5 THEN gpgEntered = -1
-            cur = i: gpgsTime(slot) = TIMER(.001)
+            cur = i: gpgsTime(slot) = gpgEvTime
         END IF
     END IF
     IF cur <> was THEN
@@ -539,7 +546,7 @@ FUNCTION PadTable% (columns AS STRING, cells() AS STRING, count AS LONG, row AS 
         i = sc + gpgMy - r
         IF i >= 1 AND i <= count THEN
             IF i = cur AND gpAgo#(gpgsTime(slot)) < 0.5 THEN gpgEntered = -1
-            cur = i: gpgsTime(slot) = TIMER(.001)
+            cur = i: gpgsTime(slot) = gpgEvTime
         END IF
     END IF
     IF cur <> was THEN
@@ -772,35 +779,63 @@ SUB gpSetTheme (fg AS LONG, bg AS LONG, tfg AS LONG, tbg AS LONG, ffg AS LONG, f
     gpgAccent = acc: gpgDim = dm: gpgLine = ln
 END SUB
 
-' Takes the keys and the mouse of this frame.
+' Takes the keys and the mouse presses that came since the last frame into
+' the queue, and hands this frame ONE of them: a slow frame never mixes keys
+' up, and the focus that Tab moves is in place before the next key. The mouse
+' position and the button that is held are kept up to date every frame.
 SUB gpRead
-    DIM k AS LONG, wasDown AS LONG
+    DIM k AS LONG, wasDown AS LONG, kind AS LONG
     gpgKeyN = 0: gpgClick = 0: gpgWheel = 0
-    gpgShift = _KEYDOWN(100304) OR _KEYDOWN(100303)
-    gpgCtrl = _KEYDOWN(100306) OR _KEYDOWN(100305)
     DO
         k = _KEYHIT
-        IF k > 0 AND gpgKeyN < gpgMaxKeys THEN
-            IF k = 100304 OR k = 100303 THEN gpgShift = -1
-            IF k = 100306 OR k = 100305 THEN gpgCtrl = -1
-            gpgKeyN = gpgKeyN + 1: gpgKey(gpgKeyN) = k
-        END IF
+        SELECT CASE k
+            CASE 0
+            CASE 100304, 100303: gpgShiftNow = -1
+            CASE -100304, -100303: gpgShiftNow = 0
+            CASE 100306, 100305: gpgCtrlNow = -1
+            CASE -100306, -100305: gpgCtrlNow = 0
+            CASE IS > 0: gpPush 1, k, 0, 0
+        END SELECT
     LOOP UNTIL k = 0
     DO WHILE _MOUSEINPUT
-        gpgWheel = gpgWheel + _MOUSEWHEEL
+        IF _MOUSEWHEEL THEN gpPush 3, _MOUSEWHEEL, _MOUSEX, _MOUSEY
         wasDown = gpgDown
         gpgDown = _MOUSEBUTTON(1)
-        IF gpgDown AND NOT wasDown THEN gpgClick = -1: gpgMx = _MOUSEX: gpgMy = _MOUSEY
+        IF gpgDown AND NOT wasDown THEN gpPush 2, 1, _MOUSEX, _MOUSEY
     LOOP
-    IF NOT gpgClick THEN gpgMx = _MOUSEX: gpgMy = _MOUSEY
+    gpgMx = _MOUSEX: gpgMy = _MOUSEY
+    ' this frame's event
+    gpgShift = gpgShiftNow: gpgCtrl = gpgCtrlNow: gpgEvTime = TIMER(.001)
+    IF gpgQN > 0 THEN
+        kind = gpgQKind(1)
+        gpgShift = gpgQShift(1): gpgCtrl = gpgQCtrl(1): gpgEvTime = gpgQTime(1)
+        SELECT CASE kind
+            CASE 1: gpgKeyN = 1: gpgKey(1) = gpgQCode(1)
+            CASE 2: gpgClick = -1: gpgMx = gpgQX(1): gpgMy = gpgQY(1)
+            CASE 3: gpgWheel = gpgQCode(1): gpgMx = gpgQX(1): gpgMy = gpgQY(1)
+        END SELECT
+        FOR k = 1 TO gpgQN - 1
+            gpgQKind(k) = gpgQKind(k + 1): gpgQCode(k) = gpgQCode(k + 1)
+            gpgQX(k) = gpgQX(k + 1): gpgQY(k) = gpgQY(k + 1)
+            gpgQShift(k) = gpgQShift(k + 1): gpgQCtrl(k) = gpgQCtrl(k + 1): gpgQTime(k) = gpgQTime(k + 1)
+        NEXT
+        gpgQN = gpgQN - 1
+    END IF
     ' Tab and Shift+Tab move the focus; widgets do not take them
     gpgTabMove = 0
-    FOR k = 1 TO gpgKeyN
-        IF gpgKey(k) = 9 THEN
-            IF gpgShift THEN gpgTabMove = gpgTabMove - 1 ELSE gpgTabMove = gpgTabMove + 1
-            gpgKey(k) = 0
-        END IF
-    NEXT
+    IF gpgKeyN = 1 AND gpgKey(1) = 9 THEN
+        IF gpgShift THEN gpgTabMove = -1 ELSE gpgTabMove = 1
+        gpgKey(1) = 0
+    END IF
+END SUB
+
+' Puts an event at the end of the queue: kind 1 a key (code), 2 a press of
+' the mouse at x, y, 3 the wheel (code is how far). A full queue drops it.
+SUB gpPush (kind AS LONG, code AS LONG, x AS LONG, y AS LONG)
+    IF gpgQN >= gpgMaxQueue THEN EXIT SUB
+    gpgQN = gpgQN + 1
+    gpgQKind(gpgQN) = kind: gpgQCode(gpgQN) = code: gpgQX(gpgQN) = x: gpgQY(gpgQN) = y
+    gpgQShift(gpgQN) = gpgShiftNow: gpgQCtrl(gpgQN) = gpgCtrlNow: gpgQTime(gpgQN) = TIMER(.001)
 END SUB
 
 ' The start of a frame: the screen, the title, where widgets go.
@@ -854,10 +889,11 @@ FUNCTION gpFocusable% (r AS LONG, c AS LONG, w AS LONG, h AS LONG)
     gpFocusable% = (gpgFocus = gpgN AND gpgMenuOpen = 0)
 END FUNCTION
 
-' Seconds since t (a TIMER value; TIMER goes back to 0 at midnight).
+' Seconds from t (a TIMER value) to the moment of this frame's event; TIMER
+' goes back to 0 at midnight.
 FUNCTION gpAgo# (t AS DOUBLE)
     DIM d AS DOUBLE
-    d = TIMER(.001) - t
+    d = gpgEvTime - t
     IF d < 0 THEN d = d + 86400
     gpAgo# = d
 END FUNCTION
