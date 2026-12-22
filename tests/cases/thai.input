@@ -1,0 +1,49 @@
+waitfile glyphpad_thai.ready
+# marks join the letter before the caret; Backspace takes the last of them, Left and
+# Del a whole letter
+type กี่
+wait 200
+key backspace
+wait 200
+key left
+key left
+key left
+key delete
+wait 200
+key end
+key a
+wait 200
+# a click on the second letter of the field, then a letter before it
+mousemove 76 40
+click 1
+wait 200
+key ข
+wait 200
+# the button and its question: the first letter chooses
+key tab
+wait 200
+key enter
+wait 200
+key ไ
+wait 200
+# a field of code page 437 becomes UTF-8 with the first letter outside it
+key tab
+wait 200
+type é
+wait 200
+type ก
+wait 200
+type é
+wait 200
+# a letter that no widget takes, and the menu
+key tab
+wait 200
+key ฟ
+wait 200
+mousemove 60 24
+click 1
+wait 200
+mousemove 60 56
+click 1
+wait 200
+key esc

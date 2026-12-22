@@ -1,0 +1,44 @@
+wide 0 0
+wide 3 3
+wide 7 7
+wide 2 2
+wide 2 2
+wide 4 4
+wide 1 1
+wide 1 1
+wide 4 4
+wide 7 7
+wide 2 2
+wide 4 4
+wide 2 2
+wide 3 3
+wide 4 4
+cut [ที่] [日] [  ที่] [ที่นี่]
+lines 3 [สวัสดี] [ชาวโลก] [ทุกคน]
+name [มานีก]
+name [มานีกี]
+name [มานีกี่]
+name [มานีกี]
+name [มนีกี]
+name [มนีกีa]
+name [มนีขกีa]
+ok 2
+latin 1 0
+latin 5-1
+latin 7-1
+key
+pick ดู:ทั้งหมด
+1:                                     ???????
+2:   ???  ?
+3:   ??: [????a ]  < ???? >
+4:   Latin: [???     ]  [ ] ?????
+5:    ???????
+6:    caf?
+7:    ? ?
+8:    ??        Price
+9:    ????         45
+10:    caf?         ??
+11:   ????
+12:   ----
+13:   ???  end
+25:  F1 ???  |  ?  |  Esc

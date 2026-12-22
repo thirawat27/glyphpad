@@ -1,7 +1,8 @@
 # Reference
 
 Every statement and function of glyphpad. `[...]` may be left out. Lists in a string are
-separated by `|`. Names that start with `gp` are the module's own and may change.
+separated by `|`. Text is UTF-8, or code page 437 when it is not valid UTF-8. Names that start
+with `gp` are the module's own and may change.
 
 ## The screen
 
@@ -13,9 +14,9 @@ separated by `|`. Names that start with `gp` are the module's own and may change
 | `PadFrame` | the number of the frame, from 1 |
 | `PadCols`, `PadRows` | the size of the screen |
 | `PadTheme name$` | `blue` (the default), `dark`, `light`, `green`, `mono` |
-| `PadColor what$, colour` | one colour of the theme: `text`, `back`, `title`, `titleback`, `focus`, `focusback`, `field`, `fieldback`, `accent`, `dim`, `frame`. Colours are 0 to 15; backs 0 to 7 |
-| `PadKey(name$)` | -1 when the key was pressed in this frame and no widget used it. `F1` to `F12`, `Esc`, `Enter`, `Tab`, `Space`, `Backspace`, `Del`, `Ins`, `Home`, `End`, `PgUp`, `PgDn`, `Up`, `Down`, `Left`, `Right`, a character, or `Ctrl+` a letter |
-| `PadScreenText(row, [plain])` | the text of a row as it is now, without spaces at the end. With `plain` -1 the box lines and blocks become `+ - \| # . *` |
+| `PadColor what$, colour` | one colour of the theme: `text`, `back`, `title`, `titleback`, `focus`, `focusback`, `field`, `fieldback`, `accent`, `frame`. Colours are 0 to 15; backs 0 to 7 |
+| `PadKey(name$)` | -1 when the key was pressed in this frame and no widget used it. `F1` to `F12`, `Esc`, `Enter`, `Tab`, `Space`, `Backspace`, `Del`, `Ins`, `Home`, `End`, `PgUp`, `PgDn`, `Up`, `Down`, `Left`, `Right`, a character, or `Ctrl+` a letter. When `PadKey("Tab")` is -1, this Tab does not move the keyboard |
+| `PadScreenText(row, [plain])` | the text of a row as it is now, without spaces at the end. With `plain` -1 the box lines and blocks become `+ - \| # . *` and other letters `?`. A letter outside code page 437 is `CHR$(0)` |
 
 ## Where things go
 
@@ -26,7 +27,7 @@ separated by `|`. Names that start with `gp` are the module's own and may change
 | `PadSkip [lines]` | empty lines |
 | `PadBox title$, row, col, width, [height]` | a frame; the widgets after it go inside. `height` 0 reaches the foot |
 | `PadBoxEnd` | the next widget goes below the frame |
-| `PadId id$` | a name of its own for the next text box, list or table, which remember their caret and scroll by caption (lists by their place in the frame) |
+| `PadId id$` | a name of its own for the next text box, list or table, which remember their caret and scroll by caption (lists by their place among the lists of the frame). The last 200 are remembered |
 
 ## Text
 
@@ -43,10 +44,10 @@ separated by `|`. Names that start with `gp` are the module's own and may change
 |---|---|---|
 | `PadButton(caption$)` | -1 when pressed | Enter, Space, a click |
 | `PadCheck(caption$, value)` | the value, -1 or 0 | Space, Enter, a click |
-| `PadRadio(caption$, value, mine)` | `mine` when this one is chosen, else `value` | Space, Enter, a click |
-| `PadInput(caption$, text$, [width])` | the text | characters, Backspace, Del, Left, Right, Home, End; Enter makes `PadEntered` -1; a click puts the caret |
-| `PadList(items$(), count, index, [height], [width])` | the index of the chosen item (the array's own numbers), or -1 | Up, Down, PgUp, PgDn, Home, End, the wheel, a click; Enter or a second click within half a second makes `PadEntered` -1 |
-| `PadTable(columns$, cells$(), count, row, [height], [width])` | the chosen row from 1, or 0 | as `PadList`. `columns$` is `"Name\|Price:8>"`: `:8` a width, `>` on the right; columns without a width share the rest. `cells$(row, column)` from 1 |
+| `PadRadio(caption$, value, mine)` | `mine` (32767 at most) when this one is chosen, else `value` | Space, Enter, a click |
+| `PadInput(caption$, text$, [width])` | the text | characters, Backspace, Del, Left, Right, Home, End; Enter makes `PadEntered` -1; a click puts the caret. Text with letters of code page 437 becomes UTF-8 when a letter outside it is typed |
+| `PadList(items$(), count, index, [height], [width])` | the index of the chosen item (the array's own numbers, 32767 at most), or -1 | Up, Down, PgUp, PgDn, Home, End, the wheel, a click; Enter or a second click within half a second makes `PadEntered` -1. An item that the program chooses is scrolled to |
+| `PadTable(columns$, cells$(), count, row, [height], [width])` | the chosen row from 1 (32767 at most), or 0 | as `PadList`. `columns$` is `"Name\|Price:8>"`: `:8` a width, `>` on the right; columns without a width share the rest. `cells$(row, column)` from 1 |
 | `PadProgress fraction, [width]` | | 0 to 1, with the per cent; below 0 a block that moves |
 | `PadMenu(spec$)` | `"Title:Line"` in the frame in which a line is chosen, else `""` | F10 or Alt opens it; Left, Right, Up, Down, Enter, Esc; a click. `spec$` is `"File:New,Open,-,Quit\|Help:About"`, `-` a line between. Call it first in the loop: while it is open it takes the keys |
 
@@ -60,14 +61,15 @@ About the widget just drawn:
 | `PadFocus` | gives it the keyboard |
 
 Tab and Shift+Tab move the keyboard to the next and the previous widget; Up and Down do too
-where the widget does not use them. A click on a widget gives it the keyboard.
+where the widget does not use them. A click on a widget gives it the keyboard. A widget keeps it
+when others come or go before it: it is known by its caption, or by `PadId`.
 
 ## Dialogs
 
 | | |
 |---|---|
-| `PadMessage title$, text$` | a box with OK, until Enter, Space, Esc or a click |
-| `PadAsk(title$, text$, buttons$)` | the number of the chosen button from 1, or 0 for Esc. Left, Right, Tab and the first letter of a button; Enter or Space chooses |
+| `PadMessage title$, text$` | a box with OK, until Enter, Space, Esc or a click on OK |
+| `PadAsk(title$, text$, buttons$)` | the number of the chosen button from 1, or 0 for Esc. Left, Right, Tab and Shift+Tab move; Enter, Space or a click chooses, and so does the first letter of a button. When several start with it, it moves to the next of them |
 
-The text is cut into lines at spaces, and at `CHR$(10)`. Both wait for the answer, and then show
-the screen as it was.
+The text is cut into lines at spaces, and at `CHR$(10)`; what is longer than the screen ends in
+`...`. Both wait for the answer, and then show the screen as it was.

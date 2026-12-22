@@ -1,0 +1,62 @@
+waitfile glyphpad_answers.ready
+# Tab goes to No, and Shift+Tab from Yes back to Cancel
+key tab
+key enter
+wait 200
+keydown lshift
+key tab
+keyup lshift
+key enter
+wait 200
+# one button starts with S: chosen. Two do: S goes to the other one, and around
+key s
+wait 200
+key s
+key enter
+wait 200
+key s
+key s
+key enter
+wait 200
+key x
+key enter
+wait 200
+# the first Tab is taken by the program, the second moves to the second button
+key tab
+wait 200
+key enter
+wait 200
+key tab
+wait 200
+key enter
+wait 200
+# File has one line to choose, Tools has none, Edit starts at its second
+key f10
+wait 200
+key down
+key up
+key right
+wait 200
+key down
+key up
+key enter
+wait 200
+key right
+wait 200
+key enter
+wait 200
+# Tools with the mouse: a click on its only line, which is none
+mousemove 152 24
+click 1
+wait 200
+mousemove 168 56
+click 1
+wait 200
+# Help does not fit under its title: its frame is moved, and so are its lines
+mousemove 472 24
+click 1
+wait 200
+mousemove 340 72
+click 1
+wait 200
+key esc

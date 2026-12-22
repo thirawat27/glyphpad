@@ -88,8 +88,9 @@ PadMessage "Done", "The file is saved."
 IF PadAsk("Delete", "Delete this file?", "Delete|Cancel") = 1 THEN KILL f$
 ```
 
-`PadAsk` gives the number of the button (from 1), or 0 for Esc. Left, Right, Tab and the first
-letter of a button move between them. Both wait for an answer and then show the screen as it was.
+`PadAsk` gives the number of the button (from 1), or 0 for Esc. Left, Right and Tab move between
+the buttons, and the first letter of a button chooses it at once, or moves between those that
+start with it. Both wait for an answer and then show the screen as it was.
 
 ## Where things go
 
@@ -122,8 +123,10 @@ page 437 and the mouse, and it can run without a window: the tests in `tests/cas
 with scripted keys and clicks, and read the screen back with `PadScreenText`. A terminal would
 differ from one system and one terminal program to the next.
 
-Text is code page 437, so letters outside it (Thai, for one) are not shown; use
-[formkit](https://github.com/thirawat27/formkit) for those.
+Text is UTF-8, so Thai and other scripts can be shown and typed. Letters outside code page 437
+are drawn in a font of the system, one character of the screen each and two for wide ones, and
+Thai marks stand over and under their letter. Linux needs a font that has them, such as
+`fonts-thai-tlwg`. Text that is not valid UTF-8 is code page 437, as in older programs.
 
 ## Tests
 

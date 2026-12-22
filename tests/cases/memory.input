@@ -1,0 +1,37 @@
+waitfile glyphpad_memory.1
+type abc
+wait 300
+key tab
+wait 100
+key enter
+wait 200
+key enter
+wait 200
+# to the two buttons with the same caption and back; after the third press the first
+# of them is gone
+key tab
+wait 100
+key tab
+wait 100
+keydown lshift
+key tab
+key tab
+keyup lshift
+wait 100
+key enter
+wait 200
+key tab
+wait 100
+key enter
+waitfile glyphpad_memory.2
+key home
+wait 100
+type X
+wait 200
+key enter
+waitfile glyphpad_memory.3
+key end
+wait 100
+key up
+wait 100
+key esc

@@ -1,0 +1,14 @@
+name [a]
+name [ab]
+name [abc]
+presses 1
+presses 2
+presses 3
+second same
+field 210 [Xabc]
+first frame [item 26] [row 46]
+then [item 2] [row 46]
+scrolled [item 5] [row 46]
+far 32767 32762
+far 32766 32762
+unchanged 3-1-1

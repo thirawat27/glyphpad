@@ -1,0 +1,26 @@
+tab 2
+shift tab 3
+one with s 2
+next with s 2
+around 1
+no such letter 1
+tab for the program
+one
+two
+menu 1 line 1
+menu 2 line 0
+menu 3 line 2
+pick Edit:Copy
+menu 0 line 2
+menu 2 line 0
+menu 0 line 0
+menu 5 line 1
+                  +--------------------+|
+                  | Contents and index ||
+                  | About              ||
+                  +--------------------+|
+pick Help:About
+menu 0 line 1
+lines 5 [one] [two words] [here] [abcdefghij] [klmnop]
+lines 5 [1] [2] [3] [4] [5]
+lines 5 [1] [2] [3] [4] [...]
