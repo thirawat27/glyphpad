@@ -43,7 +43,9 @@ DIM SHARED gpgAccent AS LONG, gpgDim AS LONG, gpgLine AS LONG
 DIM SHARED gpgRow AS LONG, gpgCol AS LONG, gpgLeft AS LONG, gpgWidth AS LONG
 DIM SHARED gpgLastRow AS LONG, gpgLastEnd AS LONG, gpgSame AS LONG, gpgAtRow AS LONG, gpgAtCol AS LONG
 DIM SHARED gpgBoxN AS LONG, gpgBoxLeft(1 TO 8) AS LONG, gpgBoxWidth(1 TO 8) AS LONG
-DIM SHARED gpgBoxBottom(1 TO 8) AS LONG
+DIM SHARED gpgBoxBottom(1 TO 8) AS LONG, gpgBoxEdge(1 TO 8) AS LONG
+' the last column for a list without a width
+DIM SHARED gpgEdge AS LONG
 
 ' input of this frame
 DIM SHARED gpgKeyN AS LONG, gpgKey(1 TO 32) AS LONG, gpgShift AS LONG, gpgCtrl AS LONG
@@ -60,7 +62,7 @@ DIM SHARED gpgQTime(1 TO 256) AS DOUBLE, gpgEvTime AS DOUBLE
 ' one, the widgets that took focus this frame. The widget is known again by its
 ' key, and by which one it is of those with the same key
 DIM SHARED gpgFocus AS LONG, gpgFocusWas AS LONG, gpgN AS LONG, gpgLastN AS LONG
-DIM SHARED gpgFocusKey AS STRING, gpgFocusNth AS LONG, gpgFocusSeen AS LONG
+DIM SHARED gpgFocusKey AS STRING, gpgFocusNth AS LONG, gpgFocusSeen AS LONG, gpgFocusGone AS LONG
 REDIM SHARED gpgnKey(1 TO 32) AS STRING
 
 ' the widget just drawn
@@ -75,7 +77,7 @@ DIM SHARED gpgsTime(1 TO 200) AS DOUBLE, gpgsRow(1 TO 200) AS LONG, gpgsUsed(1 T
 DIM SHARED gpgCells AS LONG, gpgCode AS LONG
 
 ' the menu bar: its text, the open menu (0 none), the chosen line, what was picked
-DIM SHARED gpgMenuSpec AS STRING, gpgMenuOpen AS LONG, gpgMenuLine AS LONG
+DIM SHARED gpgMenuSpec AS STRING, gpgMenuOpen AS LONG, gpgMenuLine AS LONG, gpgMenuSeen AS LONG
 
 gpgCols = 80: gpgRows = 25
 PadTheme "blue"
@@ -95,7 +97,7 @@ SUB Pad (title AS STRING, OPTIONAL cols AS LONG = 80, OPTIONAL rows AS LONG = 25
     _TITLE title
     _CONTROLCHR OFF
     gpgOpen = -1: gpgStarted = 0: gpgQuit = 0: gpgFrame = 0
-    gpgFocus = 0: gpgFocusWas = 1: gpgFocusKey = ""
+    gpgFocus = 0: gpgFocusWas = 1: gpgFocusKey = "": gpgFocusGone = 0: gpgMenuOpen = 0
     DO WHILE _MOUSEINPUT: LOOP
     gpgDown = 0: gpgQN = 0: gpgShiftNow = 0: gpgCtrlNow = 0
     ' the frames count from 1 again
@@ -189,7 +191,7 @@ FUNCTION PadKey% (keyName AS STRING)
         IF NOT gpgCtrl THEN EXIT FUNCTION
         IF LEN(n) = 1 THEN
             FOR i = 1 TO gpgKeyN
-                IF gpgKey(i) = ASC(n) - 64 OR gpgKey(i) = ASC(n) OR gpgKey(i) = ASC(LCASE$(n)) THEN gpgKey(i) = 0: PadKey% = -1: EXIT FUNCTION
+                IF gpgKey(i) = ASC(n) - 64 OR gpgKey(i) = ASC(n) OR gpLatinKey(gpgKey(i)) = ASC(LCASE$(n)) THEN gpgKey(i) = 0: PadKey% = -1: EXIT FUNCTION
             NEXT
             EXIT FUNCTION
         END IF
@@ -197,7 +199,7 @@ FUNCTION PadKey% (keyName AS STRING)
         EXIT FUNCTION
     END IF
     FOR i = 1 TO gpgKeyN
-        IF gpgKey(i) = code OR (LEN(n) = 1 AND gpgKey(i) = ASC(LCASE$(n))) THEN
+        IF gpgKey(i) = code OR (LEN(n) = 1 AND gpgKey(i) = ASC(LCASE$(n))) OR gpIsTyped(gpgKey(i), keyName) THEN
             gpgKey(i) = 0: PadKey% = -1: EXIT FUNCTION
         END IF
     NEXT
@@ -234,7 +236,7 @@ END FUNCTION
 ' The next widget at row, col; the ones after it go down from there.
 SUB PadAt (row AS LONG, col AS LONG, OPTIONAL wide AS LONG = 0)
     gpgRow = row: gpgCol = col: gpgLeft = col: gpgSame = 0
-    IF wide > 0 THEN gpgWidth = wide
+    IF wide > 0 THEN gpgWidth = wide: gpgEdge = gpgCols
 END SUB
 
 ' The next widget beside the last one, gap characters after it.
@@ -256,15 +258,17 @@ SUB PadBox (title AS STRING, row AS LONG, col AS LONG, wide AS LONG, OPTIONAL he
     IF gpgBoxN < 8 THEN
         gpgBoxN = gpgBoxN + 1
         gpgBoxLeft(gpgBoxN) = gpgLeft: gpgBoxWidth(gpgBoxN) = gpgWidth
-        gpgBoxBottom(gpgBoxN) = row + h
+        gpgBoxBottom(gpgBoxN) = row + h: gpgBoxEdge(gpgBoxN) = gpgEdge
     END IF
     gpgRow = row + 1: gpgLeft = col + 2: gpgCol = gpgLeft: gpgWidth = wide - 4: gpgSame = 0
+    gpgEdge = col + wide - 3
 END SUB
 
 ' Ends the last PadBox: the next widget goes below it.
 SUB PadBoxEnd
     IF gpgBoxN = 0 THEN EXIT SUB
     gpgRow = gpgBoxBottom(gpgBoxN): gpgLeft = gpgBoxLeft(gpgBoxN): gpgCol = gpgLeft: gpgWidth = gpgBoxWidth(gpgBoxN)
+    gpgEdge = gpgBoxEdge(gpgBoxN)
     gpgBoxN = gpgBoxN - 1
 END SUB
 
@@ -461,7 +465,9 @@ SUB PadProgress (fraction AS SINGLE, OPTIONAL wide AS LONG = 30)
     END IF
     part = fraction: IF part > 1 THEN part = 1
     n = INT(part * wide + 0.5)
-    gpPut r, c, STRING$(n, 219) + STRING$(wide - n, 176), gpgAccent, gpgBg
+    ' one after the other: 219 and 176 together are a letter in UTF-8
+    gpPut r, c, STRING$(n, 219), gpgAccent, gpgBg
+    gpPut r, c + n, STRING$(wide - n, 176), gpgAccent, gpgBg
     gpPut r, c + wide + 1, RIGHT$("   " + LTRIM$(STR$(INT(part * 100 + 0.5))), 3) + "%", gpgFg, gpgBg
 END SUB
 
@@ -479,7 +485,7 @@ FUNCTION PadList% (items() AS STRING, count AS LONG, index AS LONG, OPTIONAL hei
     lb = LBOUND(items)
     ' what an INTEGER cannot give back cannot be chosen
     last = count: IF lb + last - 1 > 32767 THEN last = 32768 - lb
-    w = wide: IF w <= 0 THEN w = gpgWidth - (gpgCol - gpgLeft)
+    w = wide: IF w <= 0 THEN w = gpRoom
     IF w < 6 THEN w = 6
     gpPlace w, height, r, c
     gpgLists = gpgLists + 1
@@ -541,7 +547,7 @@ FUNCTION PadTable% (columns AS STRING, cells() AS STRING, count AS LONG, row AS 
     DIM cur AS LONG, sc AS LONG, fg AS LONG, bg AS LONG, was AS LONG
     DIM nc AS LONG, cw(1 TO 16) AS LONG, ca(1 TO 16) AS LONG, ch(1 TO 16) AS STRING
     DIM spec AS STRING, p AS LONG, q AS LONG, part AS STRING, k AS LONG, rest AS LONG, free AS LONG, cell AS STRING
-    w = wide: IF w <= 0 THEN w = gpgWidth - (gpgCol - gpgLeft)
+    w = wide: IF w <= 0 THEN w = gpRoom
     ' the columns
     spec = columns: p = 1
     DO WHILE p <= LEN(spec) + 1 AND nc < 16
@@ -634,7 +640,7 @@ FUNCTION PadMenu$ (spec AS STRING)
     DIM i AS LONG, n AS LONG, x AS LONG, title AS STRING, pick AS STRING
     DIM lines AS LONG, ln AS STRING, w AS LONG, top AS LONG, hit AS LONG
     PadMenu$ = ""
-    gpgMenuSpec = spec
+    gpgMenuSpec = spec: gpgMenuSeen = -1
     n = gpMenuCount(spec)
     IF gpgRow < 3 THEN gpgRow = 3
     ' open and close it
@@ -673,11 +679,11 @@ FUNCTION PadMenu$ (spec AS STRING)
             gpgClick = 0
             IF pick = "" THEN gpgMenuOpen = 0
         END IF
-        ' keys do not reach the widgets while the menu is open
+        ' keys and the wheel do not reach the widgets while the menu is open
         FOR i = 1 TO gpgKeyN
             IF gpgKey(i) <> 27 THEN gpgKey(i) = 0
         NEXT
-        gpgTabMove = 0
+        gpgTabMove = 0: gpgWheel = 0
     END IF
     IF pick <> "" THEN gpgMenuOpen = 0: PadMenu$ = pick
     ' the bar, and the open menu (drawn again over the widgets at the end of the frame)
@@ -888,9 +894,9 @@ SUB gpBegin
     CLS
     gpPut 1, 1, SPACE$(gpgCols), gpgTitleFg, gpgTitleBg
     gpPut 1, (gpgCols - gpCells(gpgTitle)) \ 2 + 1, gpgTitle, gpgTitleFg, gpgTitleBg
-    gpgRow = 3: gpgLeft = 3: gpgCol = 3: gpgWidth = gpgCols - 4: gpgSame = 0
+    gpgRow = 3: gpgLeft = 3: gpgCol = 3: gpgWidth = gpgCols - 4: gpgSame = 0: gpgEdge = gpgCols - 2
     gpgLastRow = 3: gpgLastEnd = 3: gpgBoxN = 0
-    gpgN = 0: gpgLastN = 0: gpgStatus = "": gpgLists = 0
+    gpgN = 0: gpgLastN = 0: gpgStatus = "": gpgLists = 0: gpgMenuSeen = 0
     gpgFocus = 0: gpgFocusSeen = 0
 END SUB
 
@@ -898,6 +904,7 @@ END SUB
 ' and the frame is shown.
 SUB gpFinish
     DIM i AS LONG, k AS LONG
+    gpgFocusGone = (gpgN > 0 AND gpgFocusSeen < gpgFocusNth)
     IF gpgFocus > 0 AND gpgFocusSeen < gpgFocusNth THEN gpSetFocus gpgFocus
     IF gpgN > 0 AND gpgFocus = 0 THEN
         ' the widget with the focus is gone: the one in its place has it, and gets the
@@ -917,6 +924,7 @@ SUB gpFinish
         gpgFocusWas = gpgFocus
     END IF
     gpgTabMove = 0
+    IF gpgMenuSeen = 0 THEN gpgMenuOpen = 0 ' this page has no menu
     IF gpgMenuOpen THEN gpDrawMenu
     IF gpgStatus <> "" THEN gpDrawStatus
     _DISPLAY
@@ -934,6 +942,17 @@ SUB gpPlace (w AS LONG, h AS LONG, r AS LONG, c AS LONG)
     gpgCol = gpgLeft
 END SUB
 
+' How wide a list or table without a width is: down to the end of its column, and not
+' over the edge of the box or the screen.
+FUNCTION gpRoom&
+    DIM c AS LONG, w AS LONG
+    c = gpgCol
+    IF gpgSame THEN c = gpgAtCol
+    w = gpgWidth - (c - gpgLeft)
+    IF c + w - 1 > gpgEdge THEN w = gpgEdge - c + 1
+    gpRoom& = w
+END FUNCTION
+
 ' A widget that takes the focus at r, c, w x h: -1 when it has it. A click on
 ' it gives it the focus.
 FUNCTION gpFocusable% (id AS STRING, r AS LONG, c AS LONG, w AS LONG, h AS LONG)
@@ -945,9 +964,10 @@ FUNCTION gpFocusable% (id AS STRING, r AS LONG, c AS LONG, w AS LONG, h AS LONG)
     ELSEIF id = gpgFocusKey THEN
         gpgFocusSeen = gpgFocusSeen + 1
         IF gpgFocusSeen = gpgFocusNth THEN gpgFocus = gpgN
-    ELSEIF gpgFocus = 0 AND gpgN = gpgFocusWas AND LEFT$(id, INSTR(id, CHR$(0))) = LEFT$(gpgFocusKey, INSTR(gpgFocusKey, CHR$(0))) THEN
-        ' one of the same kind in its place, with another caption: a button that says
-        ' how often it was pressed. It has the focus unless the old one still comes
+    ELSEIF gpgFocusGone <> 0 AND gpgFocus = 0 AND gpgN = gpgFocusWas AND LEFT$(id, INSTR(id, CHR$(0))) = LEFT$(gpgFocusKey, INSTR(gpgFocusKey, CHR$(0))) THEN
+        ' one of the same kind in its place, with a caption that is another one in every
+        ' frame: a button that says the time. It has the focus unless the old one still
+        ' comes. The first time only gpFinish knows that the old one is gone
         gpgFocus = gpgN
     END IF
     IF gpClicked(r, c, w, h) THEN gpSetFocus gpgN
@@ -1306,6 +1326,22 @@ FUNCTION gpUtf8$ (text AS STRING)
         IF ASC(text, i) < 128 THEN t = t + MID$(text, i, 1) ELSE t = t + gpEncode$(_MAPUNICODE(ASC(text, i)))
     NEXT
     gpUtf8$ = t
+END FUNCTION
+
+' The Latin letter or sign on the key of a Thai one (the Kedmanee layout), or k itself.
+FUNCTION gpLatinKey& (k AS LONG)
+    DIM p AS LONG
+    gpLatinKey& = k
+    p = k - gpgUnicode - &HE00
+    IF p < 1 OR p > 89 THEN EXIT FUNCTION
+    ' the keys of U+0E01 to U+0E59; a space is a letter that has none
+    p = ASC("d-\8\s'0c=;gped[r,if95mto[xz/ra4,pia]/;lkls.vvotykebu7n66b    7gcf.w1qhjhujny  q2345890-=", p)
+    IF p <> 32 THEN gpLatinKey& = p
+END FUNCTION
+
+' Whether key k is a letter of code page 437 that keyName gives in UTF-8.
+FUNCTION gpIsTyped% (k AS LONG, keyName AS STRING)
+    IF k > 127 AND k < 256 THEN gpIsTyped% = (gpUtf8$(CHR$(k)) = keyName)
 END FUNCTION
 
 ' The open menu, over the widgets.

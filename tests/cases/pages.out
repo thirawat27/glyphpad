@@ -1,0 +1,12 @@
+ready
+new [] first [] second [abcd]
+pressed 1
+pressed 2
+frame button
+menu open
+   item 5            .
+typed abc
+menu open
+typed abcd
+ctrl s
+e acute

@@ -6,7 +6,8 @@ Pad "Hello"
 DO WHILE PadOpen
     PadLabel "Who are you?"
     who$ = PadInput("Name", who$, 24)
-    IF PadButton("Greet") OR PadEntered THEN PadMessage "Hello", "Hello, " + who$ + "!"
+    entered = PadEntered ' Enter in the box greets too
+    IF PadButton("Greet") OR entered THEN PadMessage "Hello", "Hello, " + who$ + "!"
     PadSameLine
     IF PadButton("Quit") THEN PadClose
     PadStatus "Tab moves|Enter presses|Esc quits"

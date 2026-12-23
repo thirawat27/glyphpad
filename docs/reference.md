@@ -15,7 +15,7 @@ with `gp` are the module's own and may change.
 | `PadCols`, `PadRows` | the size of the screen |
 | `PadTheme name$` | `blue` (the default), `dark`, `light`, `green`, `mono` |
 | `PadColor what$, colour` | one colour of the theme: `text`, `back`, `title`, `titleback`, `focus`, `focusback`, `field`, `fieldback`, `accent`, `frame`. Colours are 0 to 15; backs 0 to 7 |
-| `PadKey(name$)` | -1 when the key was pressed in this frame and no widget used it. `F1` to `F12`, `Esc`, `Enter`, `Tab`, `Space`, `Backspace`, `Del`, `Ins`, `Home`, `End`, `PgUp`, `PgDn`, `Up`, `Down`, `Left`, `Right`, a character, or `Ctrl+` a letter. When `PadKey("Tab")` is -1, this Tab does not move the keyboard |
+| `PadKey(name$)` | -1 when the key was pressed in this frame and no widget used it. `F1` to `F12`, `Esc`, `Enter`, `Tab`, `Space`, `Backspace`, `Del`, `Ins`, `Home`, `End`, `PgUp`, `PgDn`, `Up`, `Down`, `Left`, `Right`, a character, or `Ctrl+` a letter: with the Thai keyboard the Latin letter on the same key. When `PadKey("Tab")` is -1, this Tab does not move the keyboard |
 | `PadScreenText(row, [plain])` | the text of a row as it is now, without spaces at the end. With `plain` -1 the box lines and blocks become `+ - \| # . *` and other letters `?`. A letter outside code page 437 is `CHR$(0)` |
 
 ## Where things go
@@ -46,7 +46,7 @@ with `gp` are the module's own and may change.
 | `PadCheck(caption$, value)` | the value, -1 or 0 | Space, Enter, a click |
 | `PadRadio(caption$, value, mine)` | `mine` (32767 at most) when this one is chosen, else `value` | Space, Enter, a click |
 | `PadInput(caption$, text$, [width])` | the text | characters, Backspace, Del, Left, Right, Home, End; Enter makes `PadEntered` -1; a click puts the caret. Text with letters of code page 437 becomes UTF-8 when a letter outside it is typed |
-| `PadList(items$(), count, index, [height], [width])` | the index of the chosen item (the array's own numbers, 32767 at most), or -1 | Up, Down, PgUp, PgDn, Home, End, the wheel, a click; Enter or a second click within half a second makes `PadEntered` -1. An item that the program chooses is scrolled to |
+| `PadList(items$(), count, index, [height], [width])` | the index of the chosen item (the array's own numbers, 32767 at most), or -1 | Up, Down, PgUp, PgDn, Home, End, the wheel, a click; Enter or a second click within half a second makes `PadEntered` -1. An item that the program chooses is scrolled to. Without a width it goes to the edge of its box or the screen |
 | `PadTable(columns$, cells$(), count, row, [height], [width])` | the chosen row from 1 (32767 at most), or 0 | as `PadList`. `columns$` is `"Name\|Price:8>"`: `:8` a width, `>` on the right; columns without a width share the rest. `cells$(row, column)` from 1 |
 | `PadProgress fraction, [width]` | | 0 to 1, with the per cent; below 0 a block that moves |
 | `PadMenu(spec$)` | `"Title:Line"` in the frame in which a line is chosen, else `""` | F10 or Alt opens it; Left, Right, Up, Down, Enter, Esc; a click. `spec$` is `"File:New,Open,-,Quit\|Help:About"`, `-` a line between. Call it first in the loop: while it is open it takes the keys |

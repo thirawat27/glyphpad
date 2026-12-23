@@ -1,0 +1,33 @@
+waitfile glyphpad_pages_1
+key tab
+type abcd
+waitfile glyphpad_pages_2
+key enter
+key enter
+waitfile glyphpad_pages_4
+wait 200
+key enter
+waitfile glyphpad_pages_5
+key f10
+waitfile glyphpad_pages_6
+# over the list, below the open menu
+mousemove 100 104
+wheel 1
+waitfile glyphpad_pages_7
+wait 200
+type abc
+waitfile glyphpad_pages_8
+wait 200
+key f10
+waitfile glyphpad_pages_9
+wait 200
+type d
+waitfile glyphpad_pages_10
+# Ctrl and the key of S while the Thai keyboard is on
+keydown lctrl
+key ห
+keyup lctrl
+waitfile glyphpad_pages_11
+key é
+waitfile glyphpad_pages_12
+close
