@@ -47,6 +47,19 @@ qbit install glyphpad          # from the registry
 qbit install ./glyphpad        # or from a copy of this repository
 ```
 
+## Showcase
+
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/contacts.png"><img src="docs/images/contacts.png" width="100%" alt="The contact book"></a><br><b><a href="examples/contacts.bas">contacts</a></b><br>A menu bar, a list, text boxes and a table</td>
+    <td width="50%" align="center"><a href="docs/images/ask.png"><img src="docs/images/ask.png" width="100%" alt="A question before a contact is deleted"></a><br><b><a href="examples/contacts.bas">contacts: a question</a></b><br>Asked before a contact is deleted</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/setup.png"><img src="docs/images/setup.png" width="100%" alt="Choices of the setup program"></a><br><b><a href="examples/setup.bas">setup</a></b><br>Choices, ticks and a text box</td>
+    <td width="50%" align="center"><a href="docs/images/install.png"><img src="docs/images/install.png" width="100%" alt="Progress bars"></a><br><b><a href="examples/setup.bas">setup: progress</a></b><br>One bar that fills and one that is busy</td>
+  </tr>
+</table>
+
 ## Examples
 
 | | |

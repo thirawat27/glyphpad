@@ -45,6 +45,19 @@ qbit install glyphpad          # จากทะเบียนกลาง
 qbit install ./glyphpad        # หรือจากสำเนาของ repo นี้
 ```
 
+## Showcase
+
+<table align="center">
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/contacts.png"><img src="docs/images/contacts.png" width="100%" alt="The contact book"></a><br><b><a href="examples/contacts.bas">contacts</a></b><br>แถบเมนู รายการ ช่องกรอก และตาราง</td>
+    <td width="50%" align="center"><a href="docs/images/ask.png"><img src="docs/images/ask.png" width="100%" alt="A question before a contact is deleted"></a><br><b><a href="examples/contacts.bas">contacts: a question</a></b><br>ถามก่อนลบรายชื่อ</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/images/setup.png"><img src="docs/images/setup.png" width="100%" alt="Choices of the setup program"></a><br><b><a href="examples/setup.bas">setup</a></b><br>ตัวเลือก ช่องติ๊ก และช่องกรอก</td>
+    <td width="50%" align="center"><a href="docs/images/install.png"><img src="docs/images/install.png" width="100%" alt="Progress bars"></a><br><b><a href="examples/setup.bas">setup: progress</a></b><br>แถบที่ค่อย ๆ เต็ม และแถบที่กำลังทำงาน</td>
+  </tr>
+</table>
+
 ## ตัวอย่าง
 
 | | |

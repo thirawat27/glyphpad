@@ -1,12 +1,12 @@
 [package]
 name = "glyphpad"
-version = "0.1.1"
+version = "0.1.2"
 description = "Text-mode programs as plain BASIC statements: menus, buttons, ticks, text boxes, lists, tables, progress bars, dialogs and a status bar, with the keyboard and the mouse"
 license = "MIT"
 repository = "https://github.com/thirawat27/glyphpad"
 homepage = "https://github.com/thirawat27/glyphpad"
 keywords = ["tui", "text-mode", "console", "widgets", "ui"]
-qbnex = ">=2.3.2"
+qbnex = ">=2.6.2"
 abi = 1
 
 [modules]
