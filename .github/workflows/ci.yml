@@ -70,12 +70,31 @@ jobs:
         shell: cmd
         run: scripts\setup_win.cmd
 
-      - name: Install the package and compile the examples
+      - name: Install the packages and compile the examples
         shell: bash
+        # The examples and cases use these packages too. They come from their main branches,
+        # each after those it needs itself.
+        env:
+          PACKAGES: siamtext qbtest dataframe glyphpad tuplewood
         run: |
           set -e
           x=; [ "$RUNNER_OS" = "Windows" ] && x=.exe
-          "qbnex/qbit$x" install ./glyphpad --quiet
+          for p in $PACKAGES; do
+            case $p in discord|linebot|telegram) repo=$p.bas ;; *) repo=$p ;; esac
+            [ -d "$p" ] || git clone --quiet --depth 1 "https://github.com/thirawat27/$repo" "$p"
+            if [ "$p" = tuplewood ]; then
+              # its library is built here, as the releases do
+              (cd tuplewood && rustup toolchain install && cargo build --release --locked)
+              case "$RUNNER_OS" in
+                Windows) lib=windows-x64/qb_tuplewood.dll ;;
+                macOS) lib=macos-arm64/libqb_tuplewood.dylib ;;
+                *) lib=linux-x64/libqb_tuplewood.so ;;
+              esac
+              mkdir -p "tuplewood/lib/$(dirname "$lib")"
+              cp "tuplewood/target/release/$(basename "$lib")" "tuplewood/lib/$lib"
+            fi
+            "qbnex/qbit$x" install "./$p" --quiet
+          done
           for f in glyphpad/examples/*.bas; do
             "$PWD/qbnex/qb$x" "$PWD/$f" -o "$PWD/$(basename "$f" .bas)$x"
           done
@@ -85,4 +104,4 @@ jobs:
         run: |
           qb=$PWD/qbnex/qb; [ "$RUNNER_OS" = "Windows" ] && qb=$PWD/qbnex/qb.exe
           cd qbnex
-          cargo run --locked --release -p qbnex-conformance -- --qb "$qb" --cases ../glyphpad/tests/cases --timeout 120
+          cargo run --locked --release -p qbnex-conformance -- --qb "$qb" --cases ../glyphpad/tests/cases --timeout 120 --fb-optional

@@ -1,0 +1,29 @@
+answer 0
+1:                                      boxes
+3:   < Edit >  beside
+9:                     +- Edit -------------------------------+
+10:                     | Name: [Ann         ]                 |
+11:                     | Size: [S  v]                         |
+12:                     | < Drop >                             |
+13:                     |                                      |
+14:                     |                                      |
+15:                     |                                      |
+16:                     |                                      |
+17:                     +--------------------------------------+
+drop 1
+drop 2
+edited Ann cancelled-1 focused-1
+row 5 10
+open-1-1-1-1 0
+deep 0
+text [ab] 0
+text [old]-1
+text [pw] 0
+text [kept]-1
+[Open file] [Close] [] []
+save
+save all
+chosen Print
+print
+25:  A hint
+25:  Ctrl+Shift+S Save all  |  Ctrl+S Save  |  Shift+F1 Keys  |  F1 Commands

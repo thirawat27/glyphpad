@@ -1,0 +1,8 @@
+  ok    dates in Thai are those of siamtext
+  ok    the weeks agree with siamtext
+  ok    a column sorts as ThaiSort does
+  ok    widths are those of siamtext
+  ok    text for other packages is UTF-8
+  ok    long text in lines
+
+6 tests: 6 passed (53 checks)

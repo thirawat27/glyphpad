@@ -1,0 +1,47 @@
+said 1 [abne two/three/four] caret 2
+said 2 [abone two/three/four] caret 2
+said 3 [abone Ytwo/three/Xfour!] caret 7
+said 4 [abone Y/three/Xfour!twotwo] caret 26
+said 5 [Z] caret 1
+said 6 [abone Y/three/Xfour!twotwo] caret 26
+clip [abone Y/three/Xfour!twotwo]
+3:   Text:
+4:   bone Y
+5:   hree
+6:   four!twotwo
+a [ที่นี]
+a [ที่น]
+a [ที่กน]
+b [caféข]
+b [caféขé]
+
+3:   hijklmnop  #
+4:              .
+5:              .
+6:              .
+
+3:   ine 27     .
+4:   ine 28     .
+5:   ine 29     .
+6:   ine 30     #
+
+3:   ine 27     .
+4:   ine 28     .
+5:   ine 29     .
+6:   ine 30     #
+
+3:   ine 27     .
+4:   ine 28     .
+5:   ine 29     .
+6:   ine 30     #
+
+3:   ine 27     .
+4:   in#e 28    .
+5:   ine 29     .
+6:   ine 30     #
+
+3:   ine 27     .
+4:   in#e 28    .
+5:   ine 29     .
+6:   ine 30     #
+empty []

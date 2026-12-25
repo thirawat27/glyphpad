@@ -1,0 +1,60 @@
+alarm 28
+3:   a1         -- Mid --------------------------------------- ------------------
+4:   a2
+5:   b1         -----------------------in2
+6:              below
+7:   under
+8:   A text that is cut
+9:   at its spaces into
+10:   lines.
+11:   ##  ##  ??  ?##?
+12:   ##??## ?##  ?##?
+13:   ##  ##  ##   ??
+14:   ??  ?? ????  ??
+15:   ??##   #  ?????###?__#
+16:   #####?_#
+17:   one   #######? 1
+18:   ???   ##############? 2
+19:   three ###################### 3
+20:   CPU: ######.. 75
+21:   .... 1.25
+22:   1 Start -> 2 Options -> 3 Ready
+23:   | busy
+colours 9 14 7-1-1-1
+themes 1466
+  styled 78
+  still 78
+  plain 27
+  off 23
+  on 27
+button 3
+frame 8
+3:   above
+4:   < Button 4 >                 #
+5:   < Button 5 >                 .
+6:   Field 6: [x       ]          .
+7:   < Below >
+8:   line 1                       #
+9:   line 2                       .
+frame 11
+3:   above
+4:   < Button 1 >                 .
+5:   < Button 2 >                 #
+6:   < Button 3 >                 .
+7:   < Below >
+8:   line 1                       #
+9:   line 2                       .
+end [x]
+3:   above
+4:   < Button 8 >                 .
+5:   < Button 9 >                 .
+6:   < Button 10 >                #
+7:   < Below >
+8:   line 4                       .
+9:   line 5                       #
+split 19
+split 20
+split 21
+split 22
+3:                      |
+4:                      |

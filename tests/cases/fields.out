@@ -1,0 +1,51 @@
+pass กขa-1
+pass กข-1
+pass ก-1
+age 6
+age 7
+age 6
+age 4
+age 42
+age 4
+size 3
+size 3.5
+size 3
+size 4
+size 0
+sound-1
+sound 0
+sound-1
+fruit 1
+fruit 3
+3:   Pass: [*       ]
+4:   Age: [4       ] - +
+5:   Size: #-------- 0.0
+6:   [  *] Sound
+7:   Fruit: [Kiwi       v]
+8:   City: [            ]v
+9:    One   Two   ???
+10:   ----------------------------------------------------------------------------
+11:   > More ---------------------------------------------------------------------
+fruit 4
+city [a]
+city [an]
+city [Chiang Mai]
+city [Chiang Ma]
+tab 2
+tab 3
+tab 1
+tab 3
+more-1
+on z
+3:   Pass: [*       ]
+4:   Age: [4       ] - +
+5:   Size: #-------- 0.0
+6:   [  *] Sound
+7:   Fruit: [Strawberry v]
+8:   City: [Chiang Ma   ]v
+9:    One   Two   ???
+10:   ----------------------------------------------------------------------------
+11:   v More ---------------------------------------------------------------------
+12:   Off: [cannot    ]
+13:   < Never >
+14:   On: [z         ]

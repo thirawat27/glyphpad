@@ -1,0 +1,12 @@
+ok-1 ../ sub/ โฟลเดอร์/ A.TXT b.txt notes.md กาแฟ.txt
+ok-1 ../ sub/ โฟลเดอร์/ A.TXT b.txt
+ok-1 ../ sub/ โฟลเดอร์/
+ok 0 ../
+fits-1-1-1 0 0-1-1
+[...glyphpad_files/กาแฟ.txt] cancelled 0
+[...glyphpad_files/sub/deep.txt] cancelled 0
+[] cancelled-1
+[...glyphpad_files/new.txt] cancelled 0
+[...glyphpad_files/b.txt] cancelled 0
+[] cancelled-1
+[...glyphpad_files/sub/] cancelled 0

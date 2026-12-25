@@ -1,9 +1,11 @@
 # glyphpad
 
 ทำโปรแกรมหน้าจอตัวอักษรด้วยคำสั่ง BASIC ธรรมดาของ [QBNex](https://github.com/thirawat27/QBNex)
-มีเมนู ปุ่ม ช่องติ๊ก ช่องกรอก รายการ ตาราง แถบความคืบหน้า กล่องข้อความ และแถบสถานะ ใช้ได้ทั้งแป้นพิมพ์และเมาส์
-หน้าจอขนาด 80 x 25 ตัวอักษร สีแบบ QBasic เขียนด้วยภาษา QBNex ล้วน ไฟล์เดียว ไม่มีไลบรารีภายนอก
-ใช้ได้เหมือนกันบน Windows, Linux และ macOS
+มีเมนู ปุ่ม ช่องกรอก ช่องแก้ไขข้อความ รายการ รายการแบบต้นไม้ ตาราง ปฏิทิน กราฟ กล่องข้อความ และแถบสถานะ
+ใช้ได้ทั้งแป้นพิมพ์และเมาส์ หน้าจอขนาด 80 x 25 ตัวอักษร สีแบบ QBasic เขียนด้วยภาษา QBNex ล้วน
+ไม่มีไลบรารีเนทีฟของตัวเอง ใช้ได้เหมือนกันบน Windows, Linux และ macOS ชื่อเดือนและวันภาษาไทย ปี พ.ศ. และการเรียงคำไทย
+ใช้จาก [siamtext](https://github.com/thirawat27/siamtext) ซึ่ง qbit ติดตั้งให้พร้อมกัน
+ส่วนที่โปรแกรมเล็กๆ ไม่ต้องใช้แยกไว้เป็น[โมดูลเสริม](#โมดูล)
 
 [English](README.md)
 
@@ -63,12 +65,31 @@ qbit install ./glyphpad        # หรือจากสำเนาของ r
 | | |
 |---|---|
 | [hello](examples/hello.bas) | ช่องกรอก ปุ่ม กล่องข้อความ และแถบสถานะ |
-| [contacts](examples/contacts.bas) | แถบเมนู รายการ ช่องกรอก ตาราง คำถาม และธีมสี |
+| [contacts](examples/contacts.bas) | แถบเมนู รายการ ช่องกรอก ตาราง คำถาม และธีมสี เก็บรายชื่อด้วย [tuplewood](https://github.com/thirawat27/tuplewood) ในไฟล์ `contacts.db` |
 | [setup](examples/setup.bas) | ตัวเลือก ช่องติ๊ก และแถบความคืบหน้าทั้งแบบเต็มขึ้นเรื่อยๆ และแบบกำลังทำงาน |
+| [gallery](examples/gallery.bas) | วิดเจ็ตที่เหลือทั้งหมดในสี่หน้า ทั้งฟอร์มที่ตรวจข้อมูล รายการ กราฟ และช่องแก้ไขข้อความ |
 
 ```sh
+qb run examples/gallery.bas
+qbit install tuplewood         # contacts ต้องใช้แพ็กเกจนี้
 qb run examples/contacts.bas
 ```
+
+## โมดูล
+
+โปรแกรมทั่วไปใช้แค่ `'$IMPORT:'glyphpad'` ก็พอ ส่วนที่เหลือแยกเป็นโมดูลเสริม โปรแกรมเล็กจึงยังคอมไพล์ได้เร็ว
+แต่ละโมดูลเรียก glyphpad ให้เอง
+
+| | |
+|---|---|
+| `glyphpad_inputs` | `PadNumber`, `PadSlider`, `PadDate`, `PadCombo`, `PadSelect`, `PadSwitch`, `PadTabs`, `PadSection`, `PadContext` |
+| `glyphpad_edit` | `PadEdit` |
+| `glyphpad_layout` | `PadColumns`, `PadColumn`, `PadArea`, `PadSplit` |
+| `glyphpad_data` | `PadTree`, `PadChecklist`, `PadGrid`, `PadLog`, `PadGauge`, `PadSpark`, `PadBars`, `PadBig` |
+| `glyphpad_sort` | `PadSort` อย่างเดียว ซึ่ง glyphpad_data เรียกให้อยู่แล้ว |
+| `glyphpad_forms` | `PadDialog`, `PadAskText`, `PadNeed`, `PadValid`, `PadShowErrors`, `PadSteps`, `PadWizard`, `PadPalette`, `PadKeyHelp` |
+| `glyphpad_files` | `PadAskFile`, `PadAskFolder` |
+| `glyphpad_thai` | `PadThai` ตัดบรรทัดข้อความไทยยาวๆ ให้ตรงคำ |
 
 ## วิดเจ็ต
 
@@ -82,8 +103,14 @@ qb run examples/contacts.bas
 | `row = PadTable("Name\|Price:8>", cells$(), count, row, [height], [width])` | `:8` คือความกว้าง `>` คือชิดขวา |
 | `PadProgress fraction, [width]` | แถบตั้งแต่ 0 ถึง 1 ถ้าน้อยกว่า 0 จะเป็นแบบกำลังทำงาน |
 | `pick$ = PadMenu("File:New,Open,-,Quit\|Help:About")` | ได้ `"File:Open"` เมื่อเลือกบรรทัดนั้น |
+| `PadPassword`, `PadSpinner`, `PadParagraph`, `PadRule` | รหัสผ่าน เครื่องหมายกำลังทำงาน ข้อความยาวที่ตัดบรรทัดให้ และเส้นคั่น |
 | `PadLabel`, `PadHeading`, `PadText row, col, text$, [fg], [bg]` | ข้อความ |
 | `PadStatus "F1 Help\|Esc Quit"` | บรรทัดล่างสุดของหน้าจอ |
+| `PadNumber`, `PadSlider`, `PadDate`, `PadCombo`, `PadSelect` | ตัวเลข แถบเลื่อนค่า ปฏิทิน ช่องกรอกที่มีตัวเลือกให้ และรายการแบบเลื่อนลง |
+| `memo$ = PadEdit("Memo", memo$, 8)` | ข้อความหลายบรรทัด เลือกข้อความ ใช้คลิปบอร์ด และย้อนการแก้ไขได้ |
+| `PadSwitch`, `PadTabs`, `PadSection` | สวิตช์เปิดปิด แท็บ และส่วนที่พับเก็บได้ |
+| `PadTree`, `PadChecklist`, `PadGrid`, `PadLog` | รายการแบบต้นไม้ รายการที่ติ๊กได้ ตารางที่เรียงและเลือกหลายแถวได้ และบันทึกที่เลื่อนตามบรรทัดล่าสุด |
+| `PadGauge`, `PadSpark`, `PadBars`, `PadBig` | มาตรวัดและกราฟที่วาดด้วยตัวอักษร และตัวอักษรขนาดใหญ่ |
 
 ข้อมูลของวิดเจ็ตที่เพิ่งวาด: `PadChanged`, `PadEntered` (กด Enter หรือคลิกแถวในรายการซ้ำ),
 `PadFocused` และ `PadFocus` สำหรับย้ายโฟกัสมาที่วิดเจ็ตนั้น
@@ -102,6 +129,17 @@ IF PadAsk("Delete", "Delete this file?", "Delete|Cancel") = 1 THEN KILL f$
 กดตัวอักษรแรกของปุ่มคือเลือกปุ่มนั้นทันที แต่ถ้ามีหลายปุ่มขึ้นต้นเหมือนกันจะย้ายไปปุ่มถัดไปที่ขึ้นต้นด้วยตัวนั้น
 ทั้งสองคำสั่งรอจนได้คำตอบ แล้วคืนหน้าจอให้เหมือนเดิม
 
+```basic
+'$IMPORT:'glyphpad_files'                        ' เรียก glyphpad_forms ให้ด้วย
+f$ = PadAskFile("Open", "", "*.txt;*.md")       ' เลือกไฟล์จากโฟลเดอร์
+who$ = PadAskText("Rename", "The new name:", who$)
+PadToast "Saved", 3, "good"                      ' ขึ้นที่มุมจอ โปรแกรมทำงานต่อไป
+PadDialog "Settings", 50, 12                     ' กล่องที่ใส่วิดเจ็ตเองได้
+DO WHILE PadDialogOpen
+    IF PadButton("Close") THEN PadDialogClose
+LOOP
+```
+
 ## การจัดวาง
 
 วิดเจ็ตเรียงลงมาทีละแถวตั้งแต่แถวที่ 3 (แถว 1 กับ 2 เป็นชื่อโปรแกรมกับแถบเมนู)
@@ -111,13 +149,30 @@ PadSameLine                         ' ตัวถัดไปวางข้า
 PadAt 5, 40                         ' ตัวถัดไปวางที่แถว 5 คอลัมน์ 40
 PadSkip                             ' เว้นหนึ่งบรรทัด
 PadBox "Details", 3, 30, 48, 10     ' กรอบ วิดเจ็ตที่ตามมาจะอยู่ในกรอบจนถึง PadBoxEnd
+
+'$IMPORT:'glyphpad_layout'
+PadColumns "30%|*"                  ' แบ่งคอลัมน์ คั่นด้วย PadColumn ปิดด้วย PadColumnsEnd
+PadArea "list", 10                  ' สิบแถวที่เลื่อนได้ จนถึง PadAreaEnd
+```
+
+## ฟอร์มและคำสั่ง
+
+```basic
+'$IMPORT:'glyphpad_forms'
+mail$ = PadInput("Mail", mail$): PadNeed INSTR(mail$, "@") > 0, "This is no address"
+IF PadButton("Send") THEN IF PadValid THEN PadClose ELSE PadShowErrors
+IF PadShortcut("Ctrl+S", "Save") THEN PadToast "Saved"
+IF PadShortcut("Ctrl+P", "Commands") THEN c$ = PadPalette
+PadHelpLine                         ' บรรทัดล่างสุดแสดงปุ่มลัดให้
 ```
 
 ## ปุ่มและสี
 
 ```basic
 IF PadKey("F1") THEN ...            ' หรือ Esc, Enter, Del, PgUp, Up, ตัวอักษร, Ctrl+S ...
-PadTheme "dark"                     ' blue (ค่าเริ่มต้น), dark, light, green, mono
+PadTheme "dark"                     ' blue (ค่าเริ่มต้น), dark, light, green, mono, amber ...
+PadStyle "text:yellow,back:red"      ' สีของวิดเจ็ตที่ตามมา จนถึง PadStyle ""
+PadLanguage "th"                    ' ปุ่มและชื่อเดือนเป็นภาษาไทย ใช้ปี พ.ศ.
 PadColor "accent", 12               ' เปลี่ยนสีเดียวในธีม
 Pad "Wide", 80, 50                  ' 80 x 25 (ค่าเริ่มต้น), 80 x 43, 80 x 50 หรือ 40 x 25
 ```
@@ -135,6 +190,16 @@ glyphpad วาดบน `SCREEN 0` ของ QBNex ซึ่งเป็นห�
 ใช้ที่ตัวละหนึ่งช่อง ถ้าเป็นตัวกว้างใช้สองช่อง ส่วนสระและวรรณยุกต์ไทยอยู่บนหรือใต้พยัญชนะในช่องเดียวกัน
 บน Linux ต้องมีฟอนต์ที่รองรับ เช่น `fonts-thai-tlwg` ข้อความที่ไม่ใช่ UTF-8 ที่ถูกต้องจะถือเป็น code page 437
 เหมือนในโปรแกรมเดิม
+
+## ข้อจำกัด
+
+- หน้าจอกว้าง 80 หรือ 40 ตัวอักษร สูง 25, 43 หรือ 50 แถว หนึ่งโปรแกรมมีหน้าจอเดียว
+- ในหนึ่งเฟรม ชื่อหนึ่งใช้กับช่องกรอก รายการ หรือตารางได้ตัวเดียว ถ้าชื่อซ้ำกันให้ใช้ `PadId`
+  ตำแหน่งเคอร์เซอร์และการเลื่อนจำไว้ให้ 200 วิดเจ็ตล่าสุด
+- `PadList` กับ `PadTable` เลือกได้ใน 32,767 แถวแรก แสดงได้มากกว่านั้น
+- `PadEdit` ย้อนได้ 100 ขั้น ข้อความยาวจะย้อนได้น้อยลง และไม่ตัดบรรทัดให้
+- ตัวอักษรที่ไม่มีใน code page 437 ต้องโหลดฟอนต์ ใช้หน่วยความจำราว 50 MB
+- เฟรมที่เหมือนเฟรมก่อนหน้าจะไม่ส่งไปที่หน้าต่างซ้ำ โปรแกรมที่รอปุ่มอยู่จึงใช้หน่วยประมวลผลน้อย
 
 ## การทดสอบ
 

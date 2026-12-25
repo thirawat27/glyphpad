@@ -1,0 +1,50 @@
+waitfile glyphpad_hands.ready
+# the cup: a click on its arrow opens the list, one on Huge takes it
+mousemove 76 56
+wait 200
+click 1
+wait 400
+mousemove 76 120
+wait 200
+click 1
+wait 400
+# the text: to its start, a word marked with Ctrl+Shift+Right, copied, pasted at the end
+key tab
+wait 200
+keydown lctrl
+key home
+wait 200
+keydown lshift
+key right
+wait 200
+keyup lshift
+key c
+wait 200
+key end
+wait 200
+key v
+wait 200
+key s
+wait 300
+keyup lctrl
+# the right button on the text, then the second line of the menu
+click 2
+wait 300
+key down
+wait 200
+key enter
+wait 300
+# the slider: End, Home
+keydown lshift
+key tab
+wait 200
+key tab
+wait 200
+keyup lshift
+key end
+wait 300
+key home
+wait 300
+keydown lctrl
+key q
+keyup lctrl

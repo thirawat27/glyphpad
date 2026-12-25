@@ -1,0 +1,9 @@
+        [ฉันรักภาษาไทย]
+        [และภาษาอังกฤษ]
+  ok    lines end where words end
+  ok    the lines are those of ThaiWrap
+  ok    without it a line is full
+  ok    spaces, line ends and other text stay
+  ok    in a widget
+
+5 tests: 5 passed (12 checks)

@@ -1,13 +1,24 @@
 [package]
 name = "glyphpad"
-version = "0.1.2"
+version = "1.0.0"
 description = "Text-mode programs as plain BASIC statements: menus, buttons, ticks, text boxes, lists, tables, progress bars, dialogs and a status bar, with the keyboard and the mouse"
 license = "MIT"
 repository = "https://github.com/thirawat27/glyphpad"
 homepage = "https://github.com/thirawat27/glyphpad"
 keywords = ["tui", "text-mode", "console", "widgets", "ui"]
-qbnex = ">=2.6.2"
+qbnex = ">=2.7.0"
 abi = 1
 
 [modules]
 glyphpad = "bas/glyphpad.bas"
+glyphpad_inputs = "bas/glyphpad_inputs.bas"
+glyphpad_edit = "bas/glyphpad_edit.bas"
+glyphpad_layout = "bas/glyphpad_layout.bas"
+glyphpad_data = "bas/glyphpad_data.bas"
+glyphpad_sort = "bas/glyphpad_sort.bas"
+glyphpad_forms = "bas/glyphpad_forms.bas"
+glyphpad_files = "bas/glyphpad_files.bas"
+glyphpad_thai = "bas/glyphpad_thai.bas"
+
+[dependencies]
+siamtext = "^1.0.0"

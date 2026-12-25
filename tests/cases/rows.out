@@ -1,0 +1,44 @@
+tree 0
+tree 1
+tree 0
+tree 5
+tree 6
+tree 0
+tree 2
+tree entered 2
+ticks 1 : 0 0 0 0 0
+ticks 1 :-1 0 0 0 0
+ticks 5 :-1 0 0 0 0
+ticks 4 :-1 0 0 0 0
+ticks 4 :-1 0 0-1 0
+ticks 4 :-1-1-1-1-1
+ticks 4 : 0 0 0 0 0
+ticks 3 : 0 0-1 0 0
+grid 1 : A B C D E
+grid 1 : A* B C D E
+grid 3 : B C A* E D
+grid 5 : E C D B A*
+grid 1 : A* B C D E
+grid 3 : B C A* E D
+1:                                       rows
+3:    v Fruit                                Name^     Number
+4:        Apple                              Apple         30
+5:      > Pear                               fig            4
+6:    v Tea                                * pear       1,200
+7:        ?????                              ??            -2
+8:      Water                                ????           4
+12:    [ ] two           .                  log 25            .
+13:    [X] three         .                  log 26            .
+14:    [ ] ?             .                  log 27            #
+15:    [ ] five          #                  log 28            .
+chosen 4
+3:    v Fruit
+4:        Apple
+5:      v Pear
+6:          Green pear
+7:          Red pear
+8:    > Tea
+9:      Water
+none-1-1 0
+sorted A b กก กา เก แก ไก่ ขาว ข้าว
+down ข้าว ขาว ไก่ แก เก กา กก b A
