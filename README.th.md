@@ -67,6 +67,7 @@ qbit install ./glyphpad        # หรือจากสำเนาของ r
 | [hello](examples/hello.bas) | ช่องกรอก ปุ่ม กล่องข้อความ และแถบสถานะ |
 | [contacts](examples/contacts.bas) | แถบเมนู รายการ ช่องกรอก ตาราง คำถาม และธีมสี เก็บรายชื่อด้วย [tuplewood](https://github.com/thirawat27/tuplewood) ในไฟล์ `contacts.db` |
 | [setup](examples/setup.bas) | ตัวเลือก ช่องติ๊ก และแถบความคืบหน้าทั้งแบบเต็มขึ้นเรื่อยๆ และแบบกำลังทำงาน |
+| [budget](examples/budget.bas) | งบประมาณในบ้าน: ตาราง กล่องกรอกที่ตรวจข้อมูล วงเงินพร้อมแถบความคืบหน้า และกราฟแยกประเภท |
 | [gallery](examples/gallery.bas) | วิดเจ็ตที่เหลือทั้งหมดในสี่หน้า ทั้งฟอร์มที่ตรวจข้อมูล รายการ กราฟ และช่องแก้ไขข้อความ |
 
 ```sh

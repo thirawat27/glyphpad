@@ -70,6 +70,7 @@ qbit install ./glyphpad        # or from a copy of this repository
 | [hello](examples/hello.bas) | a text box, buttons, a message and the status bar |
 | [contacts](examples/contacts.bas) | a menu bar, a list, text boxes, a table, a question and themes; the contacts are kept with [tuplewood](https://github.com/thirawat27/tuplewood) in `contacts.db` |
 | [setup](examples/setup.bas) | choices, ticks and progress bars, one that fills and one that is busy |
+| [budget](examples/budget.bas) | a household budget: a table, a dialog that is checked, a limit with a progress bar and a chart by kind |
 | [gallery](examples/gallery.bas) | every other widget on four pages: a form that is checked, lists, charts and a text editor |
 
 ```sh
