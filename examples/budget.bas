@@ -40,7 +40,7 @@ DO WHILE PadOpen
     PadColumn
     PadHeading "This month"
     limit = PadNumber("Limit", limit, 1000, 100000, 500, 10)
-    PadLabel "Spent " + LTRIM$(STR$(CLNG(total * 100) / 100))
+    PadLabel "Spent " + Money$(total)
     PadProgress total / limit, 24
     IF total > limit THEN PadStyle "text:light red": PadLabel "Over the limit!": PadStyle ""
     PadSkip
@@ -55,6 +55,13 @@ DO WHILE PadOpen
     PadHelpLine
 LOOP
 SYSTEM
+
+' An amount with its two decimals.
+FUNCTION Money$ (amount AS DOUBLE)
+    DIM cents AS LONG
+    cents = CLNG(amount * 100)
+    Money$ = LTRIM$(STR$(cents \ 100)) + "." + RIGHT$("0" + LTRIM$(STR$(cents MOD 100)), 2)
+END FUNCTION
 
 ' Asks for a new row in a dialog and checks it before it is added.
 SUB AddRow
